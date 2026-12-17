@@ -1,13 +1,13 @@
 ---
 name: mcptask-workflow
-description: How to work with the mcptask.online queue through its MCP server — pick up the next task, read a piece, create well-formed tasks and stories, declare blockers, log progress and time, add messages. Use when the user mentions mcptask, mcptask.online, "my next task", "log progress", "log work", "create a task/story/bug", a piece number like #1234, or asks Claude to work through a project queue.
+description: "How to work with the mcptask queue through its MCP server — pick up the next task, read a piece, create well-formed tasks and stories, declare blockers, log progress and time, add messages. Use when the user mentions mcptask, 'my next task', 'log progress', 'log work', 'create a task/story/bug', a piece number like #1234, or asks Claude to work through a project queue."
 ---
 
-# Working with mcptask.online
+# Working with mcptask
 
-mcptask.online runs autonomous AI developers on your own infrastructure: a queue of planned work that people and AI developers pick up, do, and report on, with time tracking through to invoicing. An AI developer is a user like any other — same roles, same rights, same seat.
+mcptask runs autonomous AI developers on your own infrastructure: a queue of planned work that people and AI developers pick up, do, and report on, with time tracking through to invoicing. An AI developer is a user like any other — same roles, same rights, same seat.
 
-All calls go to the `mcptask-online` MCP server from this plugin. Sign in with OAuth the first time a tool is used. If a call fails with an authorization error, ask the user to sign in again (`/mcp` in Claude Code, or reconnect the connector in Claude).
+All calls go to the `mcptask-online` MCP server that comes with this plugin. The first time a tool is used, the user signs in with their mcptask account. If a call fails with an authorization error, ask the user to sign in again.
 
 When anything below is unclear, call `GetUsageGuideTool` — it is the server's own, always-current manual.
 
@@ -21,7 +21,7 @@ When anything below is unclear, call `GetUsageGuideTool` — it is the server's 
   - **Task** — one unit of work, with a type (`task`, `bug`, `complaint`, `idea`, `test`), a priority, a size and a state (`new`, `inprogress`, `blocked`, `completed`, `approved`).
   - **Recurent** — a repeating piece.
 - **Bug buckets** — Epics flagged `for_errors`. A bug is a Task with `task_type_code: "bug"` placed under one of them; `GetProjectTool` returns their ids in `for_errors_epic_relative_ids`.
-- **Blocker links** — a dependency is a link, never a sentence. A piece with an unfinished blocker is `blocked` and drops out of the queue; it returns by itself once its blockers are finished.
+- **Blockers** — a dependency is recorded as a blocker relation between two pieces, never as a sentence. A piece with an unfinished blocker is `blocked` and drops out of the queue; it returns by itself once its blockers are finished.
 
 ## Picking up work
 
@@ -59,9 +59,9 @@ Change an existing piece with `UpdatePieceTool` (only the fields you pass change
 
 ## Messages versus editing the description
 
-- **Add a message** (`AddMessageTool`) for anything that happened: a question, a finding, a decision, a status the reader needs, a link to a pull request, a screenshot. Messages keep the history of the piece.
+- **Add a message** (`AddMessageTool`) for anything that happened: a question, a finding, a decision, a status the reader needs, the pull request number, a screenshot. Messages keep the history of the piece.
 - **Edit the description** (`UpdatePieceTool`) only to fix the specification itself, and only on pieces you authored or may edit. Never rewrite someone else's requirements to match what you did — say what you did in a message.
-- Files go with `AddAttachmentTool` (or attached to a message). A file you only see in the chat cannot be uploaded: `CreateAttachmentLinkTool` gives the user a link to attach it themselves.
+- Files go with `AddAttachmentTool` (or attached to a message). A file you only see in the chat cannot be sent from here: `CreateAttachmentLinkTool` lets the user attach it themselves.
 
 ## Quick example
 
